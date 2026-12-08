@@ -22,6 +22,26 @@ is seeded with 8 sample movies (`DataSeeder`).
 **Interactive docs (Swagger UI):** http://localhost:8080/swagger-ui/index.html —
 every endpoint with a "Try it out" button, request/response schemas included.
 
+## Run with Docker (app + PostgreSQL in one command)
+
+```bash
+cp .env.example .env       # first time only: set DB_PASSWORD inside
+docker compose up --build  # builds the image, starts postgres + app
+```
+
+API on http://localhost:8080, same as above. Stop with `Ctrl+C`;
+remove everything including the DB volume: `docker compose down -v`.
+
+Secrets: `application.properties` contains no password — only `${DB_PASSWORD}`,
+resolved from the environment (Docker/CI) or from the gitignored
+`application-local.properties` (plain `mvn spring-boot:run`).
+
+## CI
+
+`.github/workflows/ci.yml` runs on every push/PR: builds the JAR and a Docker
+image tagged with the build number (`github.run_number`) — visible under the
+repo's **Actions** tab on GitHub.
+
 ## Endpoints
 
 | Method | Path | Description | Success |
