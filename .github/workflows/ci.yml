@@ -19,8 +19,11 @@ jobs:
           distribution: 'temurin'
           cache: 'maven'
 
-      - name: Build JAR (compile + package)
-        run: mvn -B -DskipTests package
+      # `verify` = compile + RUN TESTS + package.
+      # Integration tests use Testcontainers (real PostgreSQL in Docker) —
+      # Docker is preinstalled on ubuntu-latest runners.
+      - name: Build and test
+        run: mvn -B verify
 
       # Same idea as the Jenkins/GitHub-Actions story from the course:
       # the image is tagged with the BUILD NUMBER, so any build can be
