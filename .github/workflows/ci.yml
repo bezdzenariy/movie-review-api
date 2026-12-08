@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: 'maven'
+
+      - name: Build JAR (compile + package)
+        run: mvn -B -DskipTests package
+
+      # Same idea as the Jenkins/GitHub-Actions story from the course:
+      # the image is tagged with the BUILD NUMBER, so any build can be
+      # identified and promoted (QA -> UAT) by that number alone.
+      - name: Build Docker image
+        run: docker build -t movie-review-api:${{ github.run_number }} .
